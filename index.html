@@ -34,35 +34,35 @@
     <!-- Preconnect to Fonts & CDN -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Preload Hero Portrait (LCP Image) -->
-    <link rel="preload" href="assets/naved_profile.png" as="image">
+    <!-- Fonts & Icons (non-render-blocking) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
-
-    <!-- Crisp Chat Widget -->
-    <script type="text/javascript">
-      window.$crisp=[];
-      window.CRISP_WEBSITE_ID="59dc1593-4f77-4e21-93ea-3851667e7acf";
-      (function(){
-        d=document;
-        s=d.createElement("script");
-        s.src="https://client.crisp.chat/l.js";
-        s.async=1;
-        d.getElementsByTagName("head")[0].appendChild(s);
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>
-    <!-- Resume Base64 Data Script -->
-    <script src="/assets/resume_base64.js" defer></script>
     <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Crisp Chat Widget (deferred until idle, skipped on /admin) -->
+    <script type="text/javascript">
+      if (!window.location.pathname.startsWith('/admin')) {
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            window.$crisp = [];
+            window.CRISP_WEBSITE_ID = '59dc1593-4f77-4e21-93ea-3851667e7acf';
+            var d = document;
+            var s = d.createElement('script');
+            s.src = 'https://client.crisp.chat/l.js';
+            s.async = 1;
+            d.getElementsByTagName('head')[0].appendChild(s);
+          }, 2500);
+        });
+      }
+    </script>
   </body>
 </html>

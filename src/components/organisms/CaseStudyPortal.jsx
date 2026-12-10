@@ -207,7 +207,7 @@ const CaseStudyPortal = ({
                 textDecoration: 'none'
               }}
             >
-              <Avatar src={resolveAssetUrl(personal?.avatar) || 'assets/naved_profile.png'} alt={personal?.name || 'Naved Siddiqui'} sx={{ width: 40, height: 40, border: '2px solid var(--accent)' }} />
+              <Avatar src={resolveAssetUrl(personal?.avatar) || 'assets/naved_profile.jpg'} alt={personal?.name || 'Naved Siddiqui'} sx={{ width: 40, height: 40, border: '2px solid var(--accent)' }} />
               <Box sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column', alignItems: 'flex-start' }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>
                   {personal?.name || 'Naved Siddiqui'}

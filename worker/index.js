@@ -585,13 +585,17 @@ export default {
     if (path === '/api/portfolio' && method === 'GET') {
       const data = await getContentWithFallback(request, env, 'content:portfolio', '/api/portfolio.json');
       if (!data) return jsonResponse({ error: 'Portfolio data not found' }, 404);
-      return jsonResponse(data);
+      return jsonResponse(data, 200, {
+        'Cache-Control': 'public, max-age=30, stale-while-revalidate=300',
+      });
     }
 
     if (path === '/api/case-studies' && method === 'GET') {
       const data = await getContentWithFallback(request, env, 'content:case-studies', '/api/case-studies.json');
       if (!data) return jsonResponse({ error: 'Case studies data not found' }, 404);
-      return jsonResponse(data);
+      return jsonResponse(data, 200, {
+        'Cache-Control': 'public, max-age=30, stale-while-revalidate=300',
+      });
     }
 
     // ─── Public Media Serving Endpoint (Decrypts AES-256-GCM at rest) ─────
@@ -935,6 +939,11 @@ export default {
       }
 
       return jsonResponse({ error: 'Unknown admin API endpoint' }, 404);
+    }
+
+    // Any unmatched /api/* route should return 404 JSON rather than SPA index.html
+    if (path.startsWith('/api/') && !path.endsWith('.json')) {
+      return jsonResponse({ error: 'API endpoint not found' }, 404);
     }
 
     // ─── Static Assets & SPA Fallback ─────────────────────────────────────

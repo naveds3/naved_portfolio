@@ -25,7 +25,7 @@ const Header = ({ personal, activeSection, onSectionClick, themeMode, onToggleTh
     <header id="site-header">
       <div className="nav-container">
         <a href="#home" className="logo-profile-container" id="nav-logo" onClick={(e) => handleLinkClick(e, '#home')}>
-          <img src={resolveAssetUrl(personal?.avatar) || 'assets/naved_profile.png'} alt={personal?.name || 'Naved Siddiqui'} className="header-logo-img" decoding="async" />
+          <img src={resolveAssetUrl(personal?.avatar) || 'assets/naved_profile.jpg'} alt={personal?.name || 'Naved Siddiqui'} className="header-logo-img" decoding="async" />
         </a>
 
         <ul className={`nav-menu${isMobileOpen ? ' open' : ''}`} id="nav-menu">

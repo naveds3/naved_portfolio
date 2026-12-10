@@ -5,27 +5,57 @@ import { getTheme } from './theme';
 import { resolveAssetUrl } from './utils/assets';
 import DashboardTemplate from './components/templates/DashboardTemplate';
 
-// Organisms
-import Hero from './components/organisms/Hero';
-import Expertise from './components/organisms/Expertise';
-import Summary from './components/organisms/Summary';
-import Career from './components/organisms/Career';
-import Projects from './components/organisms/Projects';
-import Skills from './components/organisms/Skills';
-import Education from './components/organisms/Education';
-import Contact from './components/organisms/Contact';
-import CaseStudyPortal from './components/organisms/CaseStudyPortal';
+// Organisms (Portfolio views lazy-loaded when on /admin, CaseStudyPortal lazy-loaded on demand)
+const Hero = lazy(() => import('./components/organisms/Hero'));
+const Expertise = lazy(() => import('./components/organisms/Expertise'));
+const Summary = lazy(() => import('./components/organisms/Summary'));
+const Career = lazy(() => import('./components/organisms/Career'));
+const Projects = lazy(() => import('./components/organisms/Projects'));
+const Skills = lazy(() => import('./components/organisms/Skills'));
+const Education = lazy(() => import('./components/organisms/Education'));
+const Contact = lazy(() => import('./components/organisms/Contact'));
+const CaseStudyPortal = lazy(() => import('./components/organisms/CaseStudyPortal'));
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 const DEFAULT_CV_URL = 'assets/Naved%20Siddiqui%20-%20Product%20Lead_Business%20Analyst.pdf';
 
-async function fetchJsonWithFallback(primaryUrl, fallbackUrl) {
+class ChunkErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, p: 3 }}>
+          <Typography variant="h6">Failed to load view due to a network hiccup.</Typography>
+          <button
+            className="btn btn-primary"
+            onClick={() => window.location.reload()}
+          >
+            Reload Page
+          </button>
+        </Box>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+async function fetchJsonWithFallback(primaryUrl, fallbackUrl, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(primaryUrl, { cache: 'no-store' });
+    const res = await fetch(primaryUrl, { signal: controller.signal });
     if (res.ok) return await res.json();
   } catch {
-    // Fall back to static JSON when Worker API is unavailable
+    // Fall back to static JSON when Worker API is unavailable or slow
+  } finally {
+    clearTimeout(timer);
   }
   const fallbackRes = await fetch(fallbackUrl);
   return fallbackRes.json();
@@ -57,31 +87,48 @@ function App() {
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  // 1. Fetch Dynamic Data & Init Route
+  // 1. Init Route listener
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [portfolioJson, caseStudiesJson] = await Promise.all([
-          fetchJsonWithFallback('/api/portfolio', '/api/portfolio.json'),
-          fetchJsonWithFallback('/api/case-studies', '/api/case-studies.json')
-        ]);
-        
-        setPortfolioData(portfolioJson);
-        setCaseStudiesData(caseStudiesJson);
-        setLoading(false);
-      } catch (err) {
-        console.error('Failed to load portfolio dynamic endpoints:', err);
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-
-    // Check URL parameters for initial route
     handleRoute();
     window.addEventListener('popstate', handleRoute);
     return () => window.removeEventListener('popstate', handleRoute);
   }, []);
+
+  // 1b. Fetch portfolio JSON only when viewing portfolio or case study (never blocks /admin)
+  useEffect(() => {
+    if (view === 'admin' || portfolioData) return;
+    let active = true;
+    setLoading(true);
+    fetchJsonWithFallback('/api/portfolio', '/api/portfolio.json')
+      .then((portfolioJson) => {
+        if (!active) return;
+        setPortfolioData(portfolioJson);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('Failed to load portfolio endpoint:', err);
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [view, portfolioData]);
+
+  // 1c. Fetch case studies lazily only when opening a Case Study
+  useEffect(() => {
+    if (view !== 'casestudy' || caseStudiesData) return;
+    let active = true;
+    fetchJsonWithFallback('/api/case-studies', '/api/case-studies.json')
+      .then((caseStudiesJson) => {
+        if (active) setCaseStudiesData(caseStudiesJson);
+      })
+      .catch((err) => {
+        console.error('Failed to load case studies endpoint:', err);
+      });
+    return () => {
+      active = false;
+    };
+  }, [view, caseStudiesData]);
 
 
   // 2. Handle theme sync on data-theme attribute
@@ -389,20 +436,23 @@ function App() {
   if (view === 'admin') {
     return (
       <ThemeProvider theme={muiTheme}>
-        <Suspense
-          fallback={
-            <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'background.default' }}>
-              <CircularProgress />
-            </Box>
-          }
-        >
-          <AdminApp
-            themeMode={themeMode}
-            onToggleTheme={handleToggleTheme}
-            onBackToSite={handleExitAdmin}
-            onContentSaved={handleAdminContentSaved}
-          />
-        </Suspense>
+        <ChunkErrorBoundary>
+          <Suspense
+            fallback={
+              <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, bgcolor: 'background.default', color: 'text.secondary' }}>
+                <CircularProgress size={32} />
+                <Typography variant="body2">Loading Admin Portal...</Typography>
+              </Box>
+            }
+          >
+            <AdminApp
+              themeMode={themeMode}
+              onToggleTheme={handleToggleTheme}
+              onBackToSite={handleExitAdmin}
+              onContentSaved={handleAdminContentSaved}
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
       </ThemeProvider>
     );
   }
@@ -427,7 +477,13 @@ function App() {
 
   // Render components for portfolio view
   const renderPortfolioContent = () => (
-    <>
+    <Suspense
+      fallback={
+        <Box sx={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <CircularProgress size={28} />
+        </Box>
+      }
+    >
       <Hero
         personal={portfolioData?.personal}
         onEmailCta={handleEmailCta}
@@ -460,35 +516,51 @@ function App() {
         contact={portfolioData?.contact}
         onEmailCta={handleEmailCta}
       />
-    </>
+    </Suspense>
   );
 
   return (
     <ThemeProvider theme={muiTheme}>
-      <DashboardTemplate
-        view={view}
-        personal={portfolioData?.personal}
-        footer={portfolioData?.footer}
-        themeMode={themeMode}
-        onToggleTheme={handleToggleTheme}
-        activeSection={activeSection}
-        onSectionClick={handleSectionClick}
-        onDownloadResume={handleDownloadResume}
-        onOpenAdmin={handleOpenAdmin}
-        portfolioContent={renderPortfolioContent()}
-        caseStudyContent={
-          <CaseStudyPortal
-            projectData={caseStudiesData}
-            personal={portfolioData?.personal}
-            activeProject={activeProject}
-            onChangeProject={setActiveProject}
-            onBackToPortfolio={handleBackToPortfolio}
-            themeMode={themeMode}
-            onToggleTheme={handleToggleTheme}
-            onPreview={handlePreview}
-          />
-        }
-      />
+      <ChunkErrorBoundary>
+        <DashboardTemplate
+          view={view}
+          personal={portfolioData?.personal}
+          footer={portfolioData?.footer}
+          themeMode={themeMode}
+          onToggleTheme={handleToggleTheme}
+          activeSection={activeSection}
+          onSectionClick={handleSectionClick}
+          onDownloadResume={handleDownloadResume}
+          onOpenAdmin={handleOpenAdmin}
+          portfolioContent={renderPortfolioContent()}
+          caseStudyContent={
+            <Suspense
+              fallback={
+                <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <CircularProgress />
+                </Box>
+              }
+            >
+              {caseStudiesData ? (
+                <CaseStudyPortal
+                  projectData={caseStudiesData}
+                  personal={portfolioData?.personal}
+                  activeProject={activeProject}
+                  onChangeProject={setActiveProject}
+                  onBackToPortfolio={handleBackToPortfolio}
+                  themeMode={themeMode}
+                  onToggleTheme={handleToggleTheme}
+                  onPreview={handlePreview}
+                />
+              ) : (
+                <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <CircularProgress />
+                </Box>
+              )}
+            </Suspense>
+          }
+        />
+      </ChunkErrorBoundary>
 
       {/* Global Image Preview Modal */}
       <Modal

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, Suspense, lazy } from 'react';
 import {
   Box,
   AppBar,
@@ -42,18 +42,19 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 import { adminApi } from './adminApi';
 import AdminLogin from './AdminLogin';
-import PersonalHeroEditor from './sections/PersonalHeroEditor';
-import ExpertiseEditor from './sections/ExpertiseEditor';
-import SummaryEditor from './sections/SummaryEditor';
-import CareerEditor from './sections/CareerEditor';
-import ProjectsEditor from './sections/ProjectsEditor';
-import CaseStudiesEditor from './sections/CaseStudiesEditor';
-import SkillsEditor from './sections/SkillsEditor';
-import EducationEditor from './sections/EducationEditor';
-import ContactFooterEditor from './sections/ContactFooterEditor';
-import MediaLibraryPanel from './sections/MediaLibraryPanel';
-import BackupsPanel from './sections/BackupsPanel';
-import SecurityPanel from './sections/SecurityPanel';
+
+const PersonalHeroEditor = lazy(() => import('./sections/PersonalHeroEditor'));
+const ExpertiseEditor = lazy(() => import('./sections/ExpertiseEditor'));
+const SummaryEditor = lazy(() => import('./sections/SummaryEditor'));
+const CareerEditor = lazy(() => import('./sections/CareerEditor'));
+const ProjectsEditor = lazy(() => import('./sections/ProjectsEditor'));
+const CaseStudiesEditor = lazy(() => import('./sections/CaseStudiesEditor'));
+const SkillsEditor = lazy(() => import('./sections/SkillsEditor'));
+const EducationEditor = lazy(() => import('./sections/EducationEditor'));
+const ContactFooterEditor = lazy(() => import('./sections/ContactFooterEditor'));
+const MediaLibraryPanel = lazy(() => import('./sections/MediaLibraryPanel'));
+const BackupsPanel = lazy(() => import('./sections/BackupsPanel'));
+const SecurityPanel = lazy(() => import('./sections/SecurityPanel'));
 
 const DRAWER_WIDTH = 264;
 
@@ -489,7 +490,15 @@ const AdminApp = ({ themeMode, onToggleTheme, onBackToSite, onContentSaved }) =>
         </AppBar>
 
         <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, maxWidth: 1080, width: '100%', mx: 'auto' }}>
-          {renderSection()}
+          <Suspense
+            fallback={
+              <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+                <CircularProgress size={28} />
+              </Box>
+            }
+          >
+            {renderSection()}
+          </Suspense>
         </Box>
       </Box>
 
