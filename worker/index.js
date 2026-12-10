@@ -574,9 +574,9 @@ async function getCachedPublicJson(request, env, kvKey, fallbackAssetPath) {
   const cacheKey = new Request(new URL(new URL(request.url).pathname, request.url).toString(), {
     method: 'GET',
   });
-  const bypassCache = request.headers.get('X-Admin-Request') === '1' || request.headers.get('Cache-Control') === 'no-store';
+  const bypassEdge = request.headers.get('Cache-Control') === 'no-store';
 
-  if (cache && !bypassCache) {
+  if (cache && !bypassEdge) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;
   }
@@ -585,10 +585,10 @@ async function getCachedPublicJson(request, env, kvKey, fallbackAssetPath) {
   if (!data) return jsonResponse({ error: 'Content not found' }, 404);
 
   const response = jsonResponse(data, 200, {
-    'Cache-Control': bypassCache ? 'no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+    'Cache-Control': bypassEdge ? 'no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
   });
 
-  if (cache && !bypassCache) {
+  if (cache && !bypassEdge) {
     try {
       await cache.put(cacheKey, response.clone());
     } catch {

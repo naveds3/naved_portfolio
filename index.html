@@ -46,6 +46,17 @@
   </head>
   <body>
     <div id="root"></div>
+    <script type="text/javascript">
+      // Start Admin session check immediately in parallel with JS download on /admin
+      if (window.location.pathname.startsWith('/admin')) {
+        window.__adminSessionPromise = fetch('/api/auth/me', {
+          credentials: 'same-origin',
+          headers: { 'X-Admin-Request': '1' }
+        })
+          .then(function (r) { return r.ok ? r.json() : { authenticated: false }; })
+          .catch(function () { return { authenticated: false }; });
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
 
     <!-- Crisp Chat Widget (deferred until idle, skipped on /admin) -->

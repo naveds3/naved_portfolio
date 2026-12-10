@@ -57,8 +57,8 @@ export const adminApi = {
       method: 'POST',
     }),
 
-  getPortfolio: () => requestJson('/api/portfolio', { cache: 'no-store' }),
-  getCaseStudies: () => requestJson('/api/case-studies', { cache: 'no-store' }),
+  getPortfolio: () => requestJson('/api/portfolio', { cache: 'no-cache' }),
+  getCaseStudies: () => requestJson('/api/case-studies', { cache: 'no-cache' }),
 
   savePortfolio: (portfolio) =>
     requestJson('/api/admin/portfolio', {
