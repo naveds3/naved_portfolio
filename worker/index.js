@@ -569,6 +569,45 @@ async function clearLoginFailures(env, key) {
   await env.PORTFOLIO_KV.delete(key);
 }
 
+async function getCachedPublicJson(request, env, kvKey, fallbackAssetPath) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const cacheKey = new Request(new URL(new URL(request.url).pathname, request.url).toString(), {
+    method: 'GET',
+  });
+  const bypassCache = request.headers.get('X-Admin-Request') === '1' || request.headers.get('Cache-Control') === 'no-store';
+
+  if (cache && !bypassCache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  }
+
+  const data = await getContentWithFallback(request, env, kvKey, fallbackAssetPath);
+  if (!data) return jsonResponse({ error: 'Content not found' }, 404);
+
+  const response = jsonResponse(data, 200, {
+    'Cache-Control': bypassCache ? 'no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+  });
+
+  if (cache && !bypassCache) {
+    try {
+      await cache.put(cacheKey, response.clone());
+    } catch {
+      // Ignore cache put errors in local dev
+    }
+  }
+  return response;
+}
+
+async function purgePublicEdgeCache(requestUrl, paths) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  if (!cache) return;
+  await Promise.all(
+    paths.map((p) =>
+      cache.delete(new Request(new URL(p, requestUrl).toString(), { method: 'GET' })).catch(() => {})
+    )
+  );
+}
+
 // ─── Main Worker Fetch Handler ───────────────────────────────────────────────
 export default {
   async fetch(request, env) {
@@ -583,19 +622,11 @@ export default {
 
     // ─── Public Content Endpoints ─────────────────────────────────────────
     if (path === '/api/portfolio' && method === 'GET') {
-      const data = await getContentWithFallback(request, env, 'content:portfolio', '/api/portfolio.json');
-      if (!data) return jsonResponse({ error: 'Portfolio data not found' }, 404);
-      return jsonResponse(data, 200, {
-        'Cache-Control': 'public, max-age=30, stale-while-revalidate=300',
-      });
+      return getCachedPublicJson(request, env, 'content:portfolio', '/api/portfolio.json');
     }
 
     if (path === '/api/case-studies' && method === 'GET') {
-      const data = await getContentWithFallback(request, env, 'content:case-studies', '/api/case-studies.json');
-      if (!data) return jsonResponse({ error: 'Case studies data not found' }, 404);
-      return jsonResponse(data, 200, {
-        'Cache-Control': 'public, max-age=30, stale-while-revalidate=300',
-      });
+      return getCachedPublicJson(request, env, 'content:case-studies', '/api/case-studies.json');
     }
 
     // ─── Public Media Serving Endpoint (Decrypts AES-256-GCM at rest) ─────
@@ -778,6 +809,7 @@ export default {
         const previous = await getContentWithFallback(request, env, 'content:portfolio', '/api/portfolio.json');
         await saveBackupSnapshot(env, 'portfolio', previous, 'Before portfolio update');
         await kvPutEncryptedJson(env, 'content:portfolio', payload);
+        await purgePublicEdgeCache(url, ['/api/portfolio']);
         await recordAuditEvent(env, request, 'PORTFOLIO_SAVED', { username: session.sub });
         return jsonResponse({ ok: true, updatedAt: new Date().toISOString() });
       }
@@ -795,6 +827,7 @@ export default {
         const previous = await getContentWithFallback(request, env, 'content:case-studies', '/api/case-studies.json');
         await saveBackupSnapshot(env, 'case-studies', previous, 'Before case studies update');
         await kvPutEncryptedJson(env, 'content:case-studies', payload);
+        await purgePublicEdgeCache(url, ['/api/case-studies']);
         await recordAuditEvent(env, request, 'CASE_STUDIES_SAVED', { username: session.sub });
         return jsonResponse({ ok: true, updatedAt: new Date().toISOString() });
       }
@@ -813,6 +846,7 @@ export default {
           if (prev) await saveBackupSnapshot(env, 'case-studies', prev, 'Before reset to defaults');
           await env.PORTFOLIO_KV.delete('content:case-studies');
         }
+        await purgePublicEdgeCache(url, ['/api/portfolio', '/api/case-studies']);
         await recordAuditEvent(env, request, 'CONTENT_RESET', { username: session.sub, target });
         return jsonResponse({ ok: true, target });
       }
@@ -843,6 +877,7 @@ export default {
           await saveBackupSnapshot(env, entry.type, current, `Before restoring ${entry.timestamp}`);
         }
         await kvPutEncryptedJson(env, kvKey, data);
+        await purgePublicEdgeCache(url, ['/api/portfolio', '/api/case-studies']);
         await recordAuditEvent(env, request, 'BACKUP_RESTORED', {
           username: session.sub,
           backupId,

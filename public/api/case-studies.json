@@ -171,7 +171,7 @@
       { "text": "Client: Mozambique Ministry of Health", "class": "client-badge" },
       { "text": "Platform: DIGIT Open Source Platform", "class": "partner-badge" }
     ],
-    "illustration": "assets/digit-campaign-ground.png",
+    "illustration": "assets/digit-campaign-ground.jpg",
     "slides": [
       { "src": "assets/slides/9_Health-Campaign-Management-Mozambique.png", "title": "01. Mozambique Health Campaign Summary" }
     ],

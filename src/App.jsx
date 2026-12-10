@@ -3,19 +3,10 @@ import { ThemeProvider } from '@mui/material/styles';
 import { Box, Modal, Typography, IconButton, CircularProgress } from '@mui/material';
 import { getTheme } from './theme';
 import { resolveAssetUrl } from './utils/assets';
-import DashboardTemplate from './components/templates/DashboardTemplate';
 
-// Organisms (Portfolio views lazy-loaded when on /admin, CaseStudyPortal lazy-loaded on demand)
-const Hero = lazy(() => import('./components/organisms/Hero'));
-const Expertise = lazy(() => import('./components/organisms/Expertise'));
-const Summary = lazy(() => import('./components/organisms/Summary'));
-const Career = lazy(() => import('./components/organisms/Career'));
-const Projects = lazy(() => import('./components/organisms/Projects'));
-const Skills = lazy(() => import('./components/organisms/Skills'));
-const Education = lazy(() => import('./components/organisms/Education'));
-const Contact = lazy(() => import('./components/organisms/Contact'));
+// 3 clean route-level chunks (eliminates 40+ micro-chunk waterfall)
+const PortfolioPage = lazy(() => import('./components/templates/PortfolioPage'));
 const CaseStudyPortal = lazy(() => import('./components/organisms/CaseStudyPortal'));
-
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 const DEFAULT_CV_URL = 'assets/Naved%20Siddiqui%20-%20Product%20Lead_Business%20Analyst.pdf';
@@ -61,6 +52,12 @@ async function fetchJsonWithFallback(primaryUrl, fallbackUrl, timeoutMs = 10000)
   return fallbackRes.json();
 }
 
+// Kick off portfolio JSON fetch immediately in parallel with JS chunk download (skip on /admin)
+const initialPortfolioPromise =
+  typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')
+    ? fetchJsonWithFallback('/api/portfolio', '/api/portfolio.json').catch(() => null)
+    : null;
+
 function App() {
   const [themeMode, setThemeMode] = useState(() => {
     return sessionStorage.getItem('portfolio-theme') || 'light';
@@ -99,10 +96,13 @@ function App() {
     if (view === 'admin' || portfolioData) return;
     let active = true;
     setLoading(true);
-    fetchJsonWithFallback('/api/portfolio', '/api/portfolio.json')
+    const promise =
+      initialPortfolioPromise ||
+      fetchJsonWithFallback('/api/portfolio', '/api/portfolio.json');
+    promise
       .then((portfolioJson) => {
         if (!active) return;
-        setPortfolioData(portfolioJson);
+        if (portfolioJson) setPortfolioData(portfolioJson);
         setLoading(false);
       })
       .catch((err) => {
@@ -150,87 +150,6 @@ function App() {
       document.body.style.paddingRight = '';
     }
   }, [previewOpen]);
-
-  // 3. Scroll Spy for active section indicator
-  useEffect(() => {
-    if (view !== 'portfolio' || loading || !portfolioData) return;
-
-    const sections = document.querySelectorAll('section');
-
-    const handleScroll = () => {
-      const isAtTop = window.scrollY < 50;
-      const isAtBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 120);
-
-      if (isAtTop) {
-        setActiveSection('#home');
-        return;
-      }
-
-      if (isAtBottom) {
-        setActiveSection('#contact');
-        return;
-      }
-
-      // Focus line is set at 70% down the screen, meaning the tab will highlight
-      // as soon as the section's heading is clearly visible in the viewport.
-      const focusPoint = window.innerHeight * 0.70;
-      let currentActive = null;
-
-      sections.forEach(section => {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= focusPoint && rect.bottom >= focusPoint) {
-          currentActive = `#${section.getAttribute('id')}`;
-        }
-      });
-
-      if (currentActive) {
-        setActiveSection(currentActive);
-      }
-    };
-
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          handleScroll();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    // Initial run
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [view, loading, portfolioData]);
-
-  // 4. Scroll Reveal observer for fade-in animations
-  useEffect(() => {
-    if (view !== 'portfolio' || loading || !portfolioData) return;
-
-    const reveals = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('active');
-        }
-      });
-    }, {
-      root: null,
-      threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px'
-    });
-
-    reveals.forEach(el => observer.observe(el));
-
-    return () => {
-      reveals.forEach(el => observer.unobserve(el));
-    };
-  }, [view, loading, portfolioData]);
 
   const handleRoute = () => {
     if (window.location.pathname.startsWith('/admin')) {
@@ -475,72 +394,18 @@ function App() {
     );
   }
 
-  // Render components for portfolio view
-  const renderPortfolioContent = () => (
-    <Suspense
-      fallback={
-        <Box sx={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <CircularProgress size={28} />
-        </Box>
-      }
-    >
-      <Hero
-        personal={portfolioData?.personal}
-        onEmailCta={handleEmailCta}
-        onDownloadResume={handleDownloadResume}
-      />
-      <Expertise
-        expertise={portfolioData?.expertise}
-        sectionMeta={portfolioData?.expertiseSection}
-      />
-      <Summary summary={portfolioData?.summary} />
-      <Career
-        career={portfolioData?.career}
-        onPreview={handlePreview}
-      />
-      <Projects
-        mainProjects={portfolioData?.mainProjects}
-        notableProjects={portfolioData?.notableProjects}
-        sectionMeta={portfolioData?.projectsSection}
-        onViewCaseStudy={handleViewCaseStudy}
-      />
-      <Skills skills={portfolioData?.skills} />
-      <Education
-        education={portfolioData?.education}
-        certifications={portfolioData?.certifications}
-        sectionMeta={portfolioData?.educationSection}
-        onPreview={handlePreview}
-      />
-      <Contact
-        personal={portfolioData?.personal}
-        contact={portfolioData?.contact}
-        onEmailCta={handleEmailCta}
-      />
-    </Suspense>
-  );
-
   return (
     <ThemeProvider theme={muiTheme}>
       <ChunkErrorBoundary>
-        <DashboardTemplate
-          view={view}
-          personal={portfolioData?.personal}
-          footer={portfolioData?.footer}
-          themeMode={themeMode}
-          onToggleTheme={handleToggleTheme}
-          activeSection={activeSection}
-          onSectionClick={handleSectionClick}
-          onDownloadResume={handleDownloadResume}
-          onOpenAdmin={handleOpenAdmin}
-          portfolioContent={renderPortfolioContent()}
-          caseStudyContent={
-            <Suspense
-              fallback={
-                <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <CircularProgress />
-                </Box>
-              }
-            >
+        <Suspense
+          fallback={
+            <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'background.default' }}>
+              <CircularProgress />
+            </Box>
+          }
+        >
+          {view === 'casestudy' ? (
+            <Box sx={{ minHeight: '100vh', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', transition: 'background-color var(--transition-smooth), color var(--transition-smooth)' }}>
               {caseStudiesData ? (
                 <CaseStudyPortal
                   projectData={caseStudiesData}
@@ -557,9 +422,23 @@ function App() {
                   <CircularProgress />
                 </Box>
               )}
-            </Suspense>
-          }
-        />
+            </Box>
+          ) : (
+            <PortfolioPage
+              portfolioData={portfolioData}
+              themeMode={themeMode}
+              onToggleTheme={handleToggleTheme}
+              activeSection={activeSection}
+              setActiveSection={setActiveSection}
+              onSectionClick={handleSectionClick}
+              onEmailCta={handleEmailCta}
+              onDownloadResume={handleDownloadResume}
+              onViewCaseStudy={handleViewCaseStudy}
+              onPreview={handlePreview}
+              onOpenAdmin={handleOpenAdmin}
+            />
+          )}
+        </Suspense>
       </ChunkErrorBoundary>
 
       {/* Global Image Preview Modal */}

@@ -294,7 +294,7 @@
       "title": "Cellmark Recycling (OMS): Order Management & ERP System",
       "category": "Supply Chain Operations · ERP Integration",
       "date": "November 2023 – February 2025",
-      "banner": "assets/cellmark-recycling-paper.png",
+      "banner": "assets/cellmark-recycling-paper.jpg",
       "logo": "assets/cellmark-logo.png",
       "illustration": "",
       "description": "Led end-to-end delivery of a custom Order Management System (OMS) for a global recycling commodities trader. Mapped complex logistical workflows and integrated data pipelines directly into accounting systems.",
@@ -314,7 +314,7 @@
       "date": "February 2023 – October 2023",
       "banner": "",
       "logo": "assets/digit-logo.png",
-      "illustration": "assets/digit-campaign-ground.png",
+      "illustration": "assets/digit-campaign-ground.jpg",
       "description": "DIGIT is an open-source platform designed to enhance global public health capabilities, alleviating diseases of poverty through digital tools. Managed the digital transformation of local health campaigns in Mozambique to streamline planning, coordination, and field execution.",
       "bullets": [
         "DIGIT Platform Deployment: Scalable public health campaign execution.",
@@ -512,7 +512,7 @@
     },
     {
       "id": "cert-3",
-      "file": "Business-Analysis-Fundamental-Udemy.png",
+      "file": "Business-Analysis-Fundamental-Udemy.jpg",
       "title": "Business Analysis Fundamental",
       "org": "Udemy",
       "orgIcon": "fa-solid fa-globe",

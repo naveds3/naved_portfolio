@@ -29,7 +29,10 @@ export function resolveAssetUrl(pathOrFile, prefix = '') {
   }
 
   if (prefix && !trimmed.startsWith(prefix)) {
-    return `${prefix}${trimmed}`;
+    return `/${prefix}${trimmed}`;
+  }
+  if (trimmed.startsWith('assets/')) {
+    return `/${trimmed}`;
   }
   return trimmed;
 }

@@ -5,7 +5,7 @@ const Expertise = ({ expertise, sectionMeta }) => {
   if (!expertise) return null;
 
   return (
-    <section id="expertise" className="expertise-section reveal">
+    <section id="expertise" className="expertise-section reveal active">
       <div className="section-header">
         <h2 className="section-title">{sectionMeta?.title || 'Domain Expertise'}</h2>
       </div>
