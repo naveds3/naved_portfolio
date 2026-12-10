@@ -5,11 +5,14 @@ import Footer from '../Layout/Footer';
 
 const DashboardTemplate = ({
   view,
+  personal,
+  footer,
   themeMode,
   onToggleTheme,
   activeSection,
   onSectionClick,
   onDownloadResume,
+  onOpenAdmin,
   portfolioContent,
   caseStudyContent
 }) => {
@@ -24,6 +27,7 @@ const DashboardTemplate = ({
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', transition: 'background-color var(--transition-smooth), color var(--transition-smooth)' }}>
       <Header
+        personal={personal}
         activeSection={activeSection}
         onSectionClick={onSectionClick}
         themeMode={themeMode}
@@ -33,8 +37,11 @@ const DashboardTemplate = ({
         {portfolioContent}
       </main>
       <Footer
+        personal={personal}
+        footer={footer}
         onDownloadResume={onDownloadResume}
         onSectionClick={onSectionClick}
+        onOpenAdmin={onOpenAdmin}
       />
     </Box>
   );

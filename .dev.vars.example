@@ -1,0 +1,14 @@
+# Local development secrets for Wrangler (never commit .dev.vars!)
+# Generate a PBKDF2-SHA256 hash & 256-bit encryption key with:
+#   npm run hash-password
+#
+# For Cloudflare production, set encrypted Worker secrets:
+#   npx wrangler secret put ADMIN_USERNAME
+#   npx wrangler secret put ADMIN_PASSWORD_HASH
+#   npx wrangler secret put ENCRYPTION_KEY
+#   npx wrangler secret put JWT_SECRET
+
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD_HASH=pbkdf2_sha256$100000$REPLACE_WITH_SALT$REPLACE_WITH_HASH
+ENCRYPTION_KEY=replace-with-random-256-bit-base64url-key
+JWT_SECRET=replace-with-another-random-256-bit-secret

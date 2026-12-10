@@ -1,19 +1,23 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { resolveAssetUrl } from '../../utils/assets';
 
 const ProjectCard = ({ id, title, date, category, banner, logo, illustration, description, bullets, initiatives, onViewCaseStudy }) => {
   const isOneColumn = !illustration;
+  const bannerUrl = resolveAssetUrl(banner);
+  const logoUrl = resolveAssetUrl(logo);
+  const illustrationUrl = resolveAssetUrl(illustration);
 
   return (
     <Box className="project-showcase-container" sx={{ mb: '4rem' }}>
       {/* Banner Header */}
-      {banner && (
+      {bannerUrl && (
         <Box className="project-banner-header">
-          <img src={banner} alt={title} className="project-banner-img" loading="lazy" decoding="async" />
+          <img src={bannerUrl} alt={title} className="project-banner-img" loading="lazy" decoding="async" />
           <div className="banner-gradient-overlay"></div>
-          {logo && (
+          {logoUrl && (
             <div className="project-banner-logo-container">
-              <img src={logo} alt="Project Logo" className="project-banner-logo" loading="lazy" decoding="async" />
+              <img src={logoUrl} alt="Project Logo" className="project-banner-logo" loading="lazy" decoding="async" />
             </div>
           )}
         </Box>
@@ -22,9 +26,9 @@ const ProjectCard = ({ id, title, date, category, banner, logo, illustration, de
       <Box className="project-columns-grid" sx={{ display: 'grid', gridTemplateColumns: isOneColumn ? '1fr' : { xs: '1fr', lg: '1.2fr 0.8fr' }, gap: '2.5rem', p: { xs: '1.5rem', md: '2.5rem' } }}>
         {/* Left Column: Details */}
         <Box className="project-details-column" sx={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
-          {!banner && logo && (
+          {!bannerUrl && logoUrl && (
             <Box className="project-brand-logo" sx={{ mb: '0.5rem' }}>
-              <img src={logo} alt="Brand Logo" style={{ height: '38px', objectFit: 'contain', display: 'block' }} loading="lazy" decoding="async" />
+              <img src={logoUrl} alt="Brand Logo" style={{ height: '38px', objectFit: 'contain', display: 'block' }} loading="lazy" decoding="async" />
             </Box>
           )}
 
@@ -33,18 +37,20 @@ const ProjectCard = ({ id, title, date, category, banner, logo, illustration, de
             <span className="detail-badge title-badge">{category}</span>
             
             {/* View Case Study Button */}
-            <a
-              href={`?project=${id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                onViewCaseStudy(id);
-              }}
-              className={`project-case-study-btn ${id}-case-study-btn`}
-              title={`View ${title} Case Study`}
-            >
-              {logo && <img src={logo} alt="Logo" className="btn-logo" loading="lazy" decoding="async" style={{ height: '14px', objectFit: 'contain' }} />}
-              <span className="btn-text" data-default="Click to view Case Study" data-hover={`${id.charAt(0).toUpperCase() + id.slice(1)} - Case Study`}></span>
-            </a>
+            {id && (
+              <a
+                href={`?project=${id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onViewCaseStudy(id);
+                }}
+                className={`project-case-study-btn ${id}-case-study-btn`}
+                title={`View ${title} Case Study`}
+              >
+                {logoUrl && <img src={logoUrl} alt="Logo" className="btn-logo" loading="lazy" decoding="async" style={{ height: '14px', objectFit: 'contain' }} />}
+                <span className="btn-text" data-default="Click to view Case Study" data-hover={`${id.charAt(0).toUpperCase() + id.slice(1)} - Case Study`}></span>
+              </a>
+            )}
           </Box>
 
           <Typography variant="h3" className="project-showcase-title" sx={{ fontSize: { xs: '1.4rem', md: '1.75rem' }, fontWeight: 800, color: 'var(--text-primary)', mt: '0.5rem' }}>
@@ -72,7 +78,7 @@ const ProjectCard = ({ id, title, date, category, banner, logo, illustration, de
         {!isOneColumn && (
           <Box className="project-visual-column" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mt: { xs: '1rem', lg: 0 } }}>
             <Box className="visual-img-container diagram-container" sx={{ position: 'relative', width: '100%', aspectRatio: '16/10', background: 'transparent' }}>
-              <img src={illustration} alt="Project Illustration" className="visual-showcase-img" style={{ width: '100%', height: '100%', objectFit: 'contain' }} loading="lazy" decoding="async" />
+              <img src={illustrationUrl} alt="Project Illustration" className="visual-showcase-img" style={{ width: '100%', height: '100%', objectFit: 'contain' }} loading="lazy" decoding="async" />
               <div className="visual-glow-halo"></div>
             </Box>
           </Box>

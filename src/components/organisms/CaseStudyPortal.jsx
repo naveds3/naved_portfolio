@@ -18,30 +18,12 @@ import PauseIcon from '@mui/icons-material/Pause';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
-
-const directoryConfigs = {
-  cellmark: {
-    title: "Cellmark Recycling OMS",
-    desc: "CROPS 2.0 Order Management System & IFS ERP Integration",
-    logo: "assets/cellmark-logo.png",
-    icon: null
-  },
-  pandora: {
-    title: "Pandora SCM",
-    desc: "Global Inventory Visibility & Logistics Modernisation",
-    logo: null,
-    icon: "fa-gem"
-  },
-  health: {
-    title: "Mozambique Health",
-    desc: "Digital Campaign Management & Disease Surveillance",
-    logo: null,
-    icon: "fa-file-medical"
-  }
-};
+import { resolveAssetUrl } from '../../utils/assets';
+import { sanitizeHtml } from '../../utils/sanitize';
 
 const CaseStudyPortal = ({
   projectData,
+  personal,
   activeProject,
   onChangeProject,
   onBackToPortfolio,
@@ -55,8 +37,10 @@ const CaseStudyPortal = ({
   const autoplayRef = useRef(null);
   const thumbTrackRef = useRef(null);
 
-  const project = projectData[activeProject];
-  const slides = project ? project.slides : [];
+  const projectKeys = Object.keys(projectData || {});
+  const resolvedKey = projectData?.[activeProject] ? activeProject : projectKeys[0];
+  const project = projectData?.[resolvedKey];
+  const slides = project ? (project.slides || []) : [];
 
   const handleNext = () => {
     setCurrentSlide((prev) => {
@@ -223,10 +207,10 @@ const CaseStudyPortal = ({
                 textDecoration: 'none'
               }}
             >
-              <Avatar src="assets/naved_profile.png" alt="Naved Siddiqui" sx={{ width: 40, height: 40, border: '2px solid var(--accent)' }} />
+              <Avatar src={resolveAssetUrl(personal?.avatar) || 'assets/naved_profile.png'} alt={personal?.name || 'Naved Siddiqui'} sx={{ width: 40, height: 40, border: '2px solid var(--accent)' }} />
               <Box sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column', alignItems: 'flex-start' }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>
-                  Naved Siddiqui
+                  {personal?.name || 'Naved Siddiqui'}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
                   Case Study Portal
@@ -249,9 +233,15 @@ const CaseStudyPortal = ({
           </Typography>
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: '1.5rem' }}>
-            {Object.keys(directoryConfigs).map((key) => {
-              const config = directoryConfigs[key];
-              const isActive = activeProject === key;
+            {projectKeys.map((key) => {
+              const item = projectData[key] || {};
+              const config = {
+                title: item.directory?.title || item.title || key,
+                desc: item.directory?.desc || item.subtitle || '',
+                logo: resolveAssetUrl(item.directory?.logo || ''),
+                icon: item.directory?.icon || 'fa-folder-open',
+              };
+              const isActive = resolvedKey === key;
               return (
                 <Card 
                   key={key}
@@ -395,9 +385,9 @@ const CaseStudyPortal = ({
                     {/* Slide Image */}
                     <Box 
                       component="img"
-                      src={slide.src}
+                      src={resolveAssetUrl(slide.src)}
                       alt={slide.title}
-                      onClick={() => onPreview(slide.src, slide.title)}
+                      onClick={() => onPreview(resolveAssetUrl(slide.src), slide.title)}
                       sx={{
                         width: '100%',
                         height: 'auto',
@@ -442,7 +432,7 @@ const CaseStudyPortal = ({
                     <Tooltip title="Expand image">
                       <IconButton
                         className="slide-hover-control"
-                        onClick={() => onPreview(slide.src, slide.title)}
+                        onClick={() => onPreview(resolveAssetUrl(slide.src), slide.title)}
                         sx={{
                           position: 'absolute',
                           top: '1.5rem',
@@ -547,7 +537,7 @@ const CaseStudyPortal = ({
                       </Box>
                       <Box 
                         className="card-body" 
-                        dangerouslySetInnerHTML={{ __html: slide.details.body }} 
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(slide.details.body) }} 
                         sx={{
                           flexGrow: 1,
                           overflowY: 'auto',
@@ -602,7 +592,7 @@ const CaseStudyPortal = ({
                       </Box>
                       <Box 
                         className="card-body" 
-                        dangerouslySetInnerHTML={{ __html: narrativeCard.body }} 
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(narrativeCard.body) }} 
                         sx={{
                           fontSize: '0.85rem',
                           color: 'var(--text-secondary)',
@@ -700,7 +690,7 @@ const CaseStudyPortal = ({
                   >
                     <Box 
                       component="img"
-                      src={slide.src} 
+                      src={resolveAssetUrl(slide.src)} 
                       alt={`Thumb ${index + 1}`} 
                       sx={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                     />

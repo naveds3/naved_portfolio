@@ -1,5 +1,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { resolveAssetUrl } from '../../utils/assets';
+import { sanitizeHtml } from '../../utils/sanitize';
 
 const Summary = ({ summary }) => {
   if (!summary) return null;
@@ -8,7 +10,7 @@ const Summary = ({ summary }) => {
     <section id="summary" className="summary-section reveal active">
       <Box className="section-header" sx={{ textAlign: 'left', mb: '2rem' }}>
         <Typography variant="h2" className="section-title" sx={{ fontSize: '2rem', fontWeight: 800, fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}>
-          Professional Summary
+          {summary.title || 'Professional Summary'}
         </Typography>
       </Box>
 
@@ -17,7 +19,7 @@ const Summary = ({ summary }) => {
         <Box className="summary-left" sx={{ display: 'flex', flexDirection: 'column', gap: '2rem', textAlign: 'left' }}>
           <Box className="summary-text" sx={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.98rem', color: 'var(--text-secondary)', lineHeight: 1.75 }}>
             {summary.paragraphs.map((p, idx) => (
-              <p key={idx} dangerouslySetInnerHTML={{ __html: p }}></p>
+              <p key={idx} dangerouslySetInnerHTML={{ __html: sanitizeHtml(p) }}></p>
             ))}
           </Box>
 
@@ -77,7 +79,7 @@ const Summary = ({ summary }) => {
             <Box className="strengths-header" sx={{ display: 'flex', alignItems: 'center', gap: '0.75rem', mb: '1.5rem' }}>
               <i className="fa-solid fa-gem strengths-icon" style={{ color: 'var(--accent)', fontSize: '1.25rem' }}></i>
               <Typography variant="h3" sx={{ fontSize: '1.2rem', fontWeight: 700, fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}>
-                Core Strengths
+                {summary.strengthsTitle || 'Core Strengths'}
               </Typography>
             </Box>
             <Box component="ul" className="strengths-list" sx={{ listStyle: 'none', p: 0, m: 0, display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
@@ -95,7 +97,7 @@ const Summary = ({ summary }) => {
             <Box className="logos-header" sx={{ display: 'flex', alignItems: 'center', gap: '0.75rem', mb: '1.25rem' }}>
               <i className="fa-solid fa-handshake-angle logos-icon" style={{ color: 'var(--accent)', fontSize: '1.25rem' }}></i>
               <Typography variant="h3" sx={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}>
-                Key SCM Engagements
+                {summary.engagementsTitle || 'Key SCM Engagements'}
               </Typography>
             </Box>
             <Box className="logos-grid" sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -120,7 +122,7 @@ const Summary = ({ summary }) => {
                   }}
                 >
                   <img
-                    src={eng.logo}
+                    src={resolveAssetUrl(eng.logo)}
                     alt={`${eng.name} Logo`}
                     className="client-logo"
                     style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', opacity: 0.85, filter: 'grayscale(30%)' }}

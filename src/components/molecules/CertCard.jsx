@@ -1,11 +1,14 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { resolveAssetUrl } from '../../utils/assets';
 
 const CertCard = ({ file, title, org, orgIcon, logo, onPreview }) => {
+  const certImgUrl = resolveAssetUrl(file, 'assets/certifications/');
+  const logoUrl = resolveAssetUrl(logo);
   return (
     <Box
       className="cert-card"
-      onClick={() => onPreview(`assets/certifications/${file}`, `Credential: ${title} (${org})`)}
+      onClick={() => onPreview(certImgUrl, `Credential: ${title} (${org})`)}
       sx={{
         display: 'flex',
         alignItems: 'center',
@@ -48,10 +51,10 @@ const CertCard = ({ file, title, org, orgIcon, logo, onPreview }) => {
           flexShrink: 0,
         }}
       >
-        {logo ? (
+        {logoUrl ? (
           <Box
             component="img"
-            src={logo}
+            src={logoUrl}
             alt={`${org} logo`}
             sx={{
               width: '65%',

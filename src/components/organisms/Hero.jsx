@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { resolveAssetUrl } from '../../utils/assets';
+import { sanitizeExternalUrl } from '../../utils/sanitize';
 
 /**
  * ANIMATION CONSTANTS
@@ -209,10 +211,15 @@ const Hero = ({ personal, onEmailCta, onDownloadResume }) => {
       >
         {/* ── Hero Text ── */}
         <div className="hero-content" style={contentStyle}>
-          <span className="hero-intro">Welcome to my Portfolio</span>
+          <span className="hero-intro">{personal.intro || 'Welcome to my Portfolio'}</span>
           <h1 className="hero-name">{personal.name}</h1>
           <div className="hero-title">
-            Product Lead <span>|</span> Senior Business Analyst
+            {(personal.title || '').split('|').map((part, idx, arr) => (
+              <React.Fragment key={idx}>
+                {part.trim()}
+                {idx < arr.length - 1 && <> <span>|</span> </>}
+              </React.Fragment>
+            ))}
           </div>
 
           <div className="hero-location">
@@ -220,7 +227,7 @@ const Hero = ({ personal, onEmailCta, onDownloadResume }) => {
           </div>
 
           <div className="badge-container">
-            {personal.badges.map((badge, idx) => (
+            {(personal.badges || []).map((badge, idx) => (
               <div className="badge" key={idx}>
                 <i className={badge.icon}></i> {badge.text}
               </div>
@@ -228,15 +235,12 @@ const Hero = ({ personal, onEmailCta, onDownloadResume }) => {
           </div>
 
           <p className="hero-desc">
-            As a Senior Business Analyst and Product Lead with over a decade of experience, I specialize in
-            delivering high-impact solutions across Supply Chain Management, E-Commerce, and Government
-            Services.
-            <br />
-            I am deeply passionate about modernizing legacy processes through AI-enhanced features. My focus is
-            on guiding cross-functional teams through the complete SDLC to ensure products are not only
-            functional but intelligent and data-driven—a methodology I recently applied to successfully launch a
-            Inhouse OMS and Inventory planning platform integrated with predictive behavioral algorithms and
-            compliant data architectures.
+            {(personal.bio || '').split('\n').filter(Boolean).map((para, idx, arr) => (
+              <React.Fragment key={idx}>
+                {para}
+                {idx < arr.length - 1 && <br />}
+              </React.Fragment>
+            ))}
           </p>
 
           <div className="hero-cta">
@@ -249,7 +253,7 @@ const Hero = ({ personal, onEmailCta, onDownloadResume }) => {
               <i className="fa-solid fa-envelope"></i> {personal.email}
             </a>
             <a
-              href={personal.linkedinUrl}
+              href={sanitizeExternalUrl(personal.linkedinUrl) || '#'}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary"
@@ -258,7 +262,7 @@ const Hero = ({ personal, onEmailCta, onDownloadResume }) => {
               <i className="fa-brands fa-linkedin"></i> LinkedIn
             </a>
             <a
-              href={personal.cvUrl}
+              href={resolveAssetUrl(personal.cvUrl)}
               onClick={(e) => { e.preventDefault(); onDownloadResume(); }}
               className="btn btn-secondary"
               id="cv-cta"
@@ -269,47 +273,46 @@ const Hero = ({ personal, onEmailCta, onDownloadResume }) => {
 
           {/* Info Bar */}
           <div className="hero-infobar">
-            {/* Experience */}
-            <div className="info-item" id="experience-stat" tabIndex={0}>
-              <span className="info-val">10+</span>
-              <span className="info-label">
-                Years Exp <i className="fa-solid fa-chevron-down" style={{ fontSize: '0.7rem', marginLeft: '2px', opacity: 0.7 }}></i>
-              </span>
-              <div className="experience-inline">
-                <span className="experience-btn tarento-btn"><i className="fa-solid fa-briefcase"></i> Tarento Group</span>
-                <span className="experience-btn grey-btn"><i className="fa-solid fa-briefcase"></i> Cedcoss Technologies</span>
-                <span className="experience-btn grey-btn"><i className="fa-solid fa-briefcase"></i> Sensation Software Solution</span>
-                <span className="experience-btn grey-btn"><i className="fa-solid fa-briefcase"></i> Contakt Tech Solution</span>
-              </div>
-            </div>
+            {(personal.stats || []).map((stat, statIdx) => {
+              const id = stat.id || `stat-${statIdx}`;
+              const isExperience = id === 'experience';
+              const isProjects = id === 'projects';
+              const inlineClass = isExperience
+                ? 'experience-inline'
+                : isProjects
+                ? 'projects-inline'
+                : 'domains-inline';
+              const defaultIcons = isExperience
+                ? ['fa-solid fa-briefcase']
+                : isProjects
+                ? ['fa-solid fa-warehouse', 'fa-solid fa-gem', 'fa-solid fa-store', 'fa-solid fa-file-medical', 'fa-solid fa-landmark']
+                : ['fa-solid fa-truck-ramp-box', 'fa-solid fa-cart-shopping', 'fa-solid fa-landmark'];
 
-            {/* Projects */}
-            <div className="info-item" id="projects-stat" tabIndex={0}>
-              <span className="info-val">15+</span>
-              <span className="info-label">
-                Projects <i className="fa-solid fa-chevron-down" style={{ fontSize: '0.7rem', marginLeft: '2px', opacity: 0.7 }}></i>
-              </span>
-              <div className="projects-inline">
-                <span className="project-btn"><i className="fa-solid fa-warehouse"></i> Cellmark (OMS, WMS, F&amp;O)</span>
-                <span className="project-btn"><i className="fa-solid fa-gem"></i> Pandora (IIS)</span>
-                <span className="project-btn"><i className="fa-solid fa-store"></i> Lulu Hyper-local eCommerce Store</span>
-                <span className="project-btn"><i className="fa-solid fa-file-medical"></i> Health Campaign Management</span>
-                <span className="project-btn"><i className="fa-solid fa-landmark"></i> Faecal Sludge Management System - Odisha Government</span>
-              </div>
-            </div>
-
-            {/* Key Domains */}
-            <div className="info-item" id="domains-stat" tabIndex={0}>
-              <span className="info-val">3</span>
-              <span className="info-label">
-                Key Domains <i className="fa-solid fa-chevron-down" style={{ fontSize: '0.7rem', marginLeft: '2px', opacity: 0.7 }}></i>
-              </span>
-              <div className="domains-inline">
-                <span className="domain-btn"><i className="fa-solid fa-truck-ramp-box"></i> Supply Chain Management</span>
-                <span className="domain-btn"><i className="fa-solid fa-cart-shopping"></i> E-Commerce</span>
-                <span className="domain-btn"><i className="fa-solid fa-landmark"></i> Government Services</span>
-              </div>
-            </div>
+              return (
+                <div className="info-item" id={`${id}-stat`} tabIndex={0} key={id}>
+                  <span className="info-val">{stat.value}</span>
+                  <span className="info-label">
+                    {stat.label}{' '}
+                    <i className="fa-solid fa-chevron-down" style={{ fontSize: '0.7rem', marginLeft: '2px', opacity: 0.7 }}></i>
+                  </span>
+                  <div className={inlineClass}>
+                    {(stat.details || []).map((detail, dIdx) => {
+                      const iconClass = defaultIcons[dIdx] || defaultIcons[0];
+                      const btnClass = isExperience
+                        ? `experience-btn ${dIdx === 0 ? 'tarento-btn' : 'grey-btn'}`
+                        : isProjects
+                        ? 'project-btn'
+                        : 'domain-btn';
+                      return (
+                        <span className={btnClass} key={dIdx}>
+                          <i className={iconClass}></i> {detail}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -318,7 +321,7 @@ const Hero = ({ personal, onEmailCta, onDownloadResume }) => {
           <div className="profile-glow"></div>
           <div className="profile-frame">
             <img
-              src={personal.avatar}
+              src={resolveAssetUrl(personal.avatar)}
               alt={`${personal.name} portrait`}
               id="profile-img"
               decoding="async"

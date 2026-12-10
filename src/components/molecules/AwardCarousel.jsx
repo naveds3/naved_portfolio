@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Box, Typography, IconButton, Chip } from '@mui/material';
 import { KeyboardArrowLeft, KeyboardArrowRight, EmojiEvents } from '@mui/icons-material';
+import { resolveAssetUrl } from '../../utils/assets';
 
 // Swiper core + required modules
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -12,8 +13,8 @@ import 'swiper/css/effect-coverflow';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 
-/* ─── Award data ──────────────────────────────────────────────────────── */
-const awards = [
+/* ─── Default Award data (fallback) ───────────────────────────────────── */
+const defaultAwards = [
   { file: 'award_customer_delight_q2_2021.png',       title: 'Customer Delight',           period: 'Q2 2021'    },
   { file: 'award_spot_q1_fy25.png',                   title: 'Spot Award',                 period: 'Q1 FY25'    },
   { file: 'award_customer_delight_q2_fy25.png',       title: 'Customer Delight',           period: 'Q2 FY25'    },
@@ -23,8 +24,9 @@ const awards = [
 ];
 
 /* ─── AwardCarousel component ─────────────────────────────────────────── */
-const AwardCarousel = ({ onPreview }) => {
+const AwardCarousel = ({ awards: awardsProp, title = 'Recognitions & Awards', onPreview }) => {
   const swiperRef = useRef(null);
+  const awards = awardsProp && awardsProp.length > 0 ? awardsProp : defaultAwards;
 
   return (
     <Box
@@ -50,7 +52,7 @@ const AwardCarousel = ({ onPreview }) => {
         }}
       >
         <EmojiEvents sx={{ color: 'var(--accent)', fontSize: '1.6rem' }} />
-        Recognitions &amp; Awards
+        {title}
       </Typography>
 
       {/* ── Swiper Carousel ─────────────────────────────────────────────── */}
@@ -87,7 +89,7 @@ const AwardCarousel = ({ onPreview }) => {
           grabCursor
           centeredSlides
           slidesPerView="auto"
-          loop
+          loop={awards.length > 2}
           slideToClickedSlide={true}
           autoplay={{ delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }}
           onSlideChange={(swiper) => {
@@ -114,10 +116,10 @@ const AwardCarousel = ({ onPreview }) => {
                   onClick={() => {
                     if (isActive && onPreview) {
                       const previewGroup = awards.map(a => ({
-                        src: `assets/${a.file}`,
+                        src: resolveAssetUrl(a.file, 'assets/'),
                         caption: `Award: ${a.title} — ${a.period}`
                       }));
-                      onPreview(`assets/${award.file}`, `Award: ${award.title} — ${award.period}`, previewGroup, idx);
+                      onPreview(resolveAssetUrl(award.file, 'assets/'), `Award: ${award.title} — ${award.period}`, previewGroup, idx);
                     }
                   }}
                   sx={{
@@ -138,7 +140,7 @@ const AwardCarousel = ({ onPreview }) => {
                   {/* Award image */}
                   <Box
                     component="img"
-                    src={`assets/${award.file}`}
+                    src={resolveAssetUrl(award.file, 'assets/')}
                     alt={`${award.title} — ${award.period}`}
                     sx={{
                       width: '100%',

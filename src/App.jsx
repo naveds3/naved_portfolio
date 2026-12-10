@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
-import { Box, Modal, Typography, IconButton } from '@mui/material';
+import { Box, Modal, Typography, IconButton, CircularProgress } from '@mui/material';
 import { getTheme } from './theme';
+import { resolveAssetUrl } from './utils/assets';
 import DashboardTemplate from './components/templates/DashboardTemplate';
 
 // Organisms
@@ -15,12 +16,30 @@ import Education from './components/organisms/Education';
 import Contact from './components/organisms/Contact';
 import CaseStudyPortal from './components/organisms/CaseStudyPortal';
 
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+
+const DEFAULT_CV_URL = 'assets/Naved%20Siddiqui%20-%20Product%20Lead_Business%20Analyst.pdf';
+
+async function fetchJsonWithFallback(primaryUrl, fallbackUrl) {
+  try {
+    const res = await fetch(primaryUrl, { cache: 'no-store' });
+    if (res.ok) return await res.json();
+  } catch {
+    // Fall back to static JSON when Worker API is unavailable
+  }
+  const fallbackRes = await fetch(fallbackUrl);
+  return fallbackRes.json();
+}
+
 function App() {
   const [themeMode, setThemeMode] = useState(() => {
     return sessionStorage.getItem('portfolio-theme') || 'light';
   });
   
-  const [view, setView] = useState('portfolio'); // 'portfolio' or 'casestudy'
+  const [view, setView] = useState(() => {
+    if (window.location.pathname.startsWith('/admin')) return 'admin';
+    return 'portfolio';
+  }); // 'portfolio', 'casestudy', or 'admin'
   const [activeProject, setActiveProject] = useState(null); // 'cellmark', 'pandora', 'health'
   const [activeSection, setActiveSection] = useState('#home');
 
@@ -42,13 +61,10 @@ function App() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [portfolioRes, caseStudiesRes] = await Promise.all([
-          fetch('/api/portfolio.json'),
-          fetch('/api/case-studies.json')
+        const [portfolioJson, caseStudiesJson] = await Promise.all([
+          fetchJsonWithFallback('/api/portfolio', '/api/portfolio.json'),
+          fetchJsonWithFallback('/api/case-studies', '/api/case-studies.json')
         ]);
-        
-        const portfolioJson = await portfolioRes.json();
-        const caseStudiesJson = await caseStudiesRes.json();
         
         setPortfolioData(portfolioJson);
         setCaseStudiesData(caseStudiesJson);
@@ -170,6 +186,11 @@ function App() {
   }, [view, loading, portfolioData]);
 
   const handleRoute = () => {
+    if (window.location.pathname.startsWith('/admin')) {
+      setView('admin');
+      setActiveProject(null);
+      return;
+    }
     const urlParams = new URLSearchParams(window.location.search);
     const project = urlParams.get('project');
     if (project) {
@@ -187,6 +208,20 @@ function App() {
         }, 100);
       }
     }
+  };
+
+  const handleOpenAdmin = () => {
+    window.history.pushState({ view: 'admin' }, '', '/admin');
+    setView('admin');
+    setActiveProject(null);
+    window.scrollTo(0, 0);
+  };
+
+  const handleExitAdmin = () => {
+    window.history.pushState({ view: 'portfolio' }, '', '/');
+    setView('portfolio');
+    setActiveProject(null);
+    window.scrollTo(0, 0);
   };
 
   const handleToggleTheme = () => {
@@ -226,7 +261,7 @@ function App() {
 
   const handleEmailCta = (e) => {
     if (e) e.preventDefault();
-    const email = 'naveds3@gmail.com';
+    const email = portfolioData?.personal?.email || 'naveds3@gmail.com';
     navigator.clipboard.writeText(email).then(() => {
       setToastMessage('Email Copied to Clipboard!');
       setToastOpen(true);
@@ -238,8 +273,38 @@ function App() {
   };
 
   const handleDownloadResume = () => {
-    const filename = 'Naved Siddiqui - Product Lead_Business Analyst.pdf';
-    const url = 'assets/Naved%20Siddiqui%20-%20Product%20Lead_Business%20Analyst.pdf';
+    const rawCvUrl = portfolioData?.personal?.cvUrl || DEFAULT_CV_URL;
+    const filename = portfolioData?.personal?.cvFilename || 'Naved Siddiqui - Product Lead_Business Analyst.pdf';
+    const url = resolveAssetUrl(rawCvUrl);
+    const isDefaultStaticCv = rawCvUrl === DEFAULT_CV_URL;
+
+    const downloadFromNetwork = () => {
+      fetch(url)
+        .then(response => {
+          if (!response.ok) throw new Error('Network response was not ok');
+          return response.blob();
+        })
+        .then(blob => {
+          const blobUrl = window.URL.createObjectURL(blob);
+          const tempLink = document.createElement('a');
+          tempLink.href = blobUrl;
+          tempLink.setAttribute('download', filename);
+          document.body.appendChild(tempLink);
+          tempLink.click();
+          document.body.removeChild(tempLink);
+          window.URL.revokeObjectURL(blobUrl);
+        })
+        .catch(err => {
+          console.error('All download methods failed, opening direct link:', err);
+          if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        });
+    };
+
+    if (!isDefaultStaticCv) {
+      downloadFromNetwork();
+      return;
+    }
+
     try {
       const base64Data = window.resumeBase64;
       if (!base64Data) throw new Error('Base64 data not loaded');
@@ -262,25 +327,7 @@ function App() {
       window.URL.revokeObjectURL(blobUrl);
     } catch (error) {
       console.warn('Base64 download failed, falling back to direct network fetch:', error);
-      fetch(url)
-        .then(response => {
-          if (!response.ok) throw new Error('Network response was not ok');
-          return response.blob();
-        })
-        .then(blob => {
-          const blobUrl = window.URL.createObjectURL(blob);
-          const tempLink = document.createElement('a');
-          tempLink.href = blobUrl;
-          tempLink.setAttribute('download', filename);
-          document.body.appendChild(tempLink);
-          tempLink.click();
-          document.body.removeChild(tempLink);
-          window.URL.revokeObjectURL(blobUrl);
-        })
-        .catch(err => {
-          console.error('All download methods failed, opening direct link:', err);
-          window.open(url, '_blank');
-        });
+      downloadFromNetwork();
     }
   };
 
@@ -334,6 +381,32 @@ function App() {
 
   const muiTheme = getTheme(themeMode);
 
+  const handleAdminContentSaved = useCallback((updatedPortfolio, updatedCaseStudies) => {
+    if (updatedPortfolio) setPortfolioData(updatedPortfolio);
+    if (updatedCaseStudies) setCaseStudiesData(updatedCaseStudies);
+  }, []);
+
+  if (view === 'admin') {
+    return (
+      <ThemeProvider theme={muiTheme}>
+        <Suspense
+          fallback={
+            <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'background.default' }}>
+              <CircularProgress />
+            </Box>
+          }
+        >
+          <AdminApp
+            themeMode={themeMode}
+            onToggleTheme={handleToggleTheme}
+            onBackToSite={handleExitAdmin}
+            onContentSaved={handleAdminContentSaved}
+          />
+        </Suspense>
+      </ThemeProvider>
+    );
+  }
+
   if (loading) {
     const isLight = themeMode === 'light';
     return (
@@ -360,24 +433,31 @@ function App() {
         onEmailCta={handleEmailCta}
         onDownloadResume={handleDownloadResume}
       />
-      <Expertise expertise={portfolioData?.expertise} />
+      <Expertise
+        expertise={portfolioData?.expertise}
+        sectionMeta={portfolioData?.expertiseSection}
+      />
       <Summary summary={portfolioData?.summary} />
       <Career
         career={portfolioData?.career}
         onPreview={handlePreview}
       />
       <Projects
+        mainProjects={portfolioData?.mainProjects}
         notableProjects={portfolioData?.notableProjects}
+        sectionMeta={portfolioData?.projectsSection}
         onViewCaseStudy={handleViewCaseStudy}
       />
       <Skills skills={portfolioData?.skills} />
       <Education
         education={portfolioData?.education}
         certifications={portfolioData?.certifications}
+        sectionMeta={portfolioData?.educationSection}
         onPreview={handlePreview}
       />
       <Contact
         personal={portfolioData?.personal}
+        contact={portfolioData?.contact}
         onEmailCta={handleEmailCta}
       />
     </>
@@ -387,15 +467,19 @@ function App() {
     <ThemeProvider theme={muiTheme}>
       <DashboardTemplate
         view={view}
+        personal={portfolioData?.personal}
+        footer={portfolioData?.footer}
         themeMode={themeMode}
         onToggleTheme={handleToggleTheme}
         activeSection={activeSection}
         onSectionClick={handleSectionClick}
         onDownloadResume={handleDownloadResume}
+        onOpenAdmin={handleOpenAdmin}
         portfolioContent={renderPortfolioContent()}
         caseStudyContent={
           <CaseStudyPortal
             projectData={caseStudiesData}
+            personal={portfolioData?.personal}
             activeProject={activeProject}
             onChangeProject={setActiveProject}
             onBackToPortfolio={handleBackToPortfolio}

@@ -1,5 +1,6 @@
 {
   "personal": {
+    "intro": "Welcome to my Portfolio",
     "name": "Naved Siddiqui",
     "title": "Product Lead | Senior Business Analyst",
     "location": "Bengaluru, Karnataka",
@@ -8,13 +9,19 @@
     "linkedin": "naved-siddiqui-16b8981a",
     "linkedinUrl": "https://www.linkedin.com/in/naved-siddiqui-16b8981a/",
     "cvUrl": "assets/Naved%20Siddiqui%20-%20Product%20Lead_Business%20Analyst.pdf",
+    "cvFilename": "Naved Siddiqui - Product Lead_Business Analyst.pdf",
     "avatar": "assets/naved_profile.png",
     "stats": [
       {
         "id": "experience",
         "value": "10+",
         "label": "Years Exp",
-        "details": ["Tarento Group", "Cedcoss Technologies", "Sensation Software Solution", "Contakt Tech Solution"]
+        "details": [
+          "Tarento Group",
+          "Cedcoss Technologies",
+          "Sensation Software Solution",
+          "Contakt Tech Solution"
+        ]
       },
       {
         "id": "projects",
@@ -32,14 +39,22 @@
         "id": "domains",
         "value": "3",
         "label": "Key Domains",
-        "details": ["Supply Chain Management", "E-Commerce", "Government Services"]
+        "details": [
+          "Supply Chain Management",
+          "E-Commerce",
+          "Government Services"
+        ]
       }
     ],
     "badges": [
       { "icon": "fa-solid fa-briefcase", "text": "10+ Years Experience" },
       { "icon": "fa-solid fa-layer-group", "text": "E-Commerce · Gov Services · Supply Chain" }
     ],
-    "bio": "As a Senior Business Analyst and Product Lead with over a decade of experience, I specialize in delivering high-impact solutions across Supply Chain Management, E-Commerce, and Government Services.\n\nI am deeply passionate about modernizing legacy processes through AI-enhanced features. My focus is on guiding cross-functional teams through the complete SDLC to ensure products are not only functional but intelligent and data-driven—a methodology I recently applied to successfully launch an Inhouse OMS and Inventory planning platform integrated with predictive behavioral algorithms and compliant data architectures."
+    "bio": "As a Senior Business Analyst and Product Lead with over a decade of experience, I specialize in delivering high-impact solutions across Supply Chain Management, E-Commerce, and Government Services.\nI am deeply passionate about modernizing legacy processes through AI-enhanced features. My focus is on guiding cross-functional teams through the complete SDLC to ensure products are not only functional but intelligent and data-driven—a methodology I recently applied to successfully launch an Inhouse OMS and Inventory planning platform integrated with predictive behavioral algorithms and compliant data architectures."
+  },
+  "expertiseSection": {
+    "title": "Domain Expertise",
+    "intro": "Deep cross-domain expertise spanning e-commerce, supply chain, government digitisation, healthcare, and enterprise digital transformation — enabling the delivery of solutions that are both technically sound and business-relevant."
   },
   "expertise": [
     {
@@ -99,6 +114,9 @@
     }
   ],
   "summary": {
+    "title": "Professional Summary",
+    "strengthsTitle": "Core Strengths",
+    "engagementsTitle": "Key SCM Engagements",
     "paragraphs": [
       "Senior Business Analyst and Product Lead with over a decade of experience delivering high-impact solutions across Supply Chain Management (SCM), E-Commerce, and Government Services. I specialize in modernising legacy inventory planning, order management, and logistics systems using intelligent, data-driven features and automation.",
       "Adept at bridging the gap between complex operations and technology, I guide cross-functional teams through the entire SDLC. My SCM expertise focuses on optimizing supply chain flows, creating real-time inventory visibility, and integrating custom operational software (OMS/WMS) with enterprise ERP frameworks."
@@ -128,6 +146,7 @@
     ]
   },
   "career": {
+    "title": "Career Journey",
     "steps": [
       {
         "role": "Jr Marketing Executive",
@@ -175,6 +194,45 @@
         "isCurrent": true
       }
     ],
+    "currentRole": {
+      "company": "Tarento Group",
+      "dateBadge": "April 2020 – Present",
+      "titleBadge": "Product Lead | Senior Business Analyst",
+      "intro": "Led diverse projects across e-commerce, real estate, government services, and healthcare – with a strong focus on <strong>Supply Chain Management (SCM) domain leadership</strong>, delivering OMS/ERP modernisation and global supply chain transformation across complex environments.",
+      "featuredProjects": [
+        {
+          "title": "Cellmark Recycling - OMS",
+          "date": "Nov 2023 – Feb 2025",
+          "subtitle": "Order Management System & IFS & Inventory ERP Integration",
+          "bullets": [
+            "Led end-to-end delivery of a custom <strong>Order Management System (OMS)</strong> for a global recycling commodities trader",
+            "Managed warehouse and inventory management workflows, from inbound stock to dispatch and reconciliation",
+            "Drove integration with <strong>IFS ERP</strong>, aligning operational data across procurement, logistics, and finance"
+          ]
+        },
+        {
+          "title": "Pandora - Global Supply Chain",
+          "date": "March 2026 – Present",
+          "subtitle": "IIS Team | Unicorn / HERO / Gemini Initiatives",
+          "bullets": [
+            "Embedded within Pandora's global supply chain as part of the <strong>IIS (Integrated Information Systems)</strong> team",
+            "Contributing to strategic initiatives including <strong>Unicorn, HERO, and Gemini</strong> — focused on supply chain modernisation",
+            "Applying SCM domain expertise to complex, multi-region logistics and fulfilment challenges"
+          ]
+        }
+      ]
+    },
+    "awardsTitle": "Recognitions & Awards",
+    "awards": [
+      { "file": "award_customer_delight_q2_2021.png", "title": "Customer Delight", "period": "Q2 2021" },
+      { "file": "award_spot_q1_fy25.png", "title": "Spot Award", "period": "Q1 FY25" },
+      { "file": "award_customer_delight_q2_fy25.png", "title": "Customer Delight", "period": "Q2 FY25" },
+      { "file": "award_spot_q2_fy25.png", "title": "Spot Award", "period": "Q2 FY25" },
+      { "file": "award_outstanding_performer_q3_fy25.png", "title": "Outstanding Performer", "period": "Q3 FY25" },
+      { "file": "award_customer_delight_q1_fy26.png", "title": "Customer Delight", "period": "Q1 FY26" }
+    ],
+    "contributionsTitle": "Key Contributions at",
+    "contributionsHighlight": "Tarento Group",
     "tarentoContributions": [
       {
         "icon": "fa-solid fa-chalkboard-user",
@@ -208,6 +266,66 @@
       }
     ]
   },
+  "projectsSection": {
+    "title": "Key Projects",
+    "notableTitle": "Other Notable Projects",
+    "ecommerceTitle": "E-Commerce Engagements",
+    "enterpriseTitle": "Enterprise & Public Sector Initiatives"
+  },
+  "mainProjects": [
+    {
+      "id": "pandora",
+      "title": "Pandora (SCM): Global Supply Chain Modernisation",
+      "category": "Inventory Information System",
+      "date": "March 2026 – Present",
+      "banner": "assets/Pandora-header.jpg",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Pandora_logo_2025.svg/1280px-Pandora_logo_2025.svg.png",
+      "illustration": "assets/pandora_problems.png",
+      "description": "As Business Analyst within the IIS team at Pandora — the world's largest jewellery brand — driving analysis across three major global initiatives to modernise supply chain and inventory at scale.",
+      "bullets": [
+        "Unicorn: Transitioning global store networks to modern, unified commerce and POS platforms.",
+        "HERO: Enhancing inventory visibility to feed smart planning tools so stores never run out of customer favourites.",
+        "Gemini: Powering seamless e-commerce and 3PL integrations in critical expanding regions like Brazil."
+      ],
+      "initiatives": []
+    },
+    {
+      "id": "cellmark",
+      "title": "Cellmark Recycling (OMS): Order Management & ERP System",
+      "category": "Supply Chain Operations · ERP Integration",
+      "date": "November 2023 – February 2025",
+      "banner": "assets/cellmark-recycling-paper.png",
+      "logo": "assets/cellmark-logo.png",
+      "illustration": "",
+      "description": "Led end-to-end delivery of a custom Order Management System (OMS) for a global recycling commodities trader. Mapped complex logistical workflows and integrated data pipelines directly into accounting systems.",
+      "bullets": [],
+      "initiatives": [
+        { "icon": "fa-link", "title": "Full ERP Integration", "desc": "Integrated with IFS Accounting for financial reconciliation and reporting." },
+        { "icon": "fa-warehouse", "title": "Warehouse & Inventory", "desc": "Custom warehouse operations and inventory tracking management." },
+        { "icon": "fa-box-open", "title": "Order Lifecycle", "desc": "End-to-end order lifecycle management from intake to fulfilment." },
+        { "icon": "fa-recycle", "title": "Trading Workflows", "desc": "Commodity trading workflow automation for recycling operations." },
+        { "icon": "fa-file-lines", "title": "Documentation", "desc": "LC, Customer Invoice, BOL Instruction, and Shipping Docs logic implemented." }
+      ]
+    },
+    {
+      "id": "health",
+      "title": "Health Campaign Management: Mozambique",
+      "category": "Public Health · DIGIT Platform",
+      "date": "February 2023 – October 2023",
+      "banner": "",
+      "logo": "assets/digit-logo.png",
+      "illustration": "assets/digit-campaign-ground.png",
+      "description": "DIGIT is an open-source platform designed to enhance global public health capabilities, alleviating diseases of poverty through digital tools. Managed the digital transformation of local health campaigns in Mozambique to streamline planning, coordination, and field execution.",
+      "bullets": [
+        "DIGIT Platform Deployment: Scalable public health campaign execution.",
+        "SMC Operations: Optimized seasonal malaria chemoprevention delivery across Nampula province.",
+        "Stakeholder Collaboration: Partnered with Mozambique's Ministry of Health and the Malaria Consortium.",
+        "Real-Time Surveillance: Provided meticulous monitoring, tracking campaign progress and identifying coverage gaps.",
+        "Field Digitisation: Enabled offline-first data entry for community health workers on the ground."
+      ],
+      "initiatives": []
+    }
+  ],
   "notableProjects": {
     "ecommerce": [
       {
@@ -254,6 +372,7 @@
     ]
   },
   "skills": {
+    "title": "Skills & Competencies",
     "strategy": {
       "title": "Strategy & Business Analysis",
       "categories": [
@@ -352,6 +471,11 @@
       ]
     }
   },
+  "educationSection": {
+    "title": "Education & Credentials",
+    "certsTitle": "Professional Certifications",
+    "certsSubtitle": "Click on any credential card to view the official certificate image."
+  },
   "education": [
     {
       "icon": "fa-solid fa-graduation-cap",
@@ -394,5 +518,16 @@
       "orgIcon": "fa-solid fa-globe",
       "logo": "https://www.vectorlogo.zone/logos/udemy/udemy-icon.svg"
     }
-  ]
+  ],
+  "contact": {
+    "title": "Let's Connect",
+    "subtitle": "Open to exciting opportunities in Product Management, Business Analysis, and Digital Transformation across global markets."
+  },
+  "footer": {
+    "logoHighlight": "N",
+    "logoRest": "S.",
+    "copyrightName": "Naved Siddiqui",
+    "copyrightSuffix": "All rights & information reserved.",
+    "tagline": "Built from concept to deployment using AI. As a Product Lead, I focus on vision and execution—leveraging cutting-edge technology to turn ideas into reality without needing to write a single line of code."
+  }
 }

@@ -1,7 +1,8 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { sanitizeExternalUrl } from '../../utils/sanitize';
 
-const Contact = ({ personal, onEmailCta }) => {
+const Contact = ({ personal, contact, onEmailCta }) => {
   if (!personal) return null;
 
   return (
@@ -11,12 +12,12 @@ const Contact = ({ personal, onEmailCta }) => {
 
       <Box className="section-header" sx={{ position: 'relative', zIndex: 2, textAlign: 'left', mb: '1.5rem' }}>
         <Typography variant="h2" className="section-title" sx={{ fontSize: '2rem', fontWeight: 800, fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}>
-          Let's Connect
+          {contact?.title || "Let's Connect"}
         </Typography>
       </Box>
 
       <Typography className="contact-subtitle" sx={{ textAlign: 'left', color: 'var(--text-secondary)', fontSize: '0.98rem', maxWidth: '800px', mb: '3rem', position: 'relative', zIndex: 2 }}>
-        Open to exciting opportunities in Product Management, Business Analysis, and Digital Transformation across global markets.
+        {contact?.subtitle || 'Open to exciting opportunities in Product Management, Business Analysis, and Digital Transformation across global markets.'}
       </Typography>
 
       <Box className="contact-grid" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, gap: '1.25rem', position: 'relative', zIndex: 2 }}>
@@ -133,7 +134,7 @@ const Contact = ({ personal, onEmailCta }) => {
         {/* Card 4: LinkedIn */}
         <Box
           component="a"
-          href={personal.linkedinUrl}
+          href={sanitizeExternalUrl(personal.linkedinUrl) || '#'}
           target="_blank"
           rel="noopener noreferrer"
           className="contact-card"

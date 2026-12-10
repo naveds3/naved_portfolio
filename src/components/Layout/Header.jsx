@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { resolveAssetUrl } from '../../utils/assets';
 
-const Header = ({ activeSection, onSectionClick, themeMode, onToggleTheme }) => {
+const Header = ({ personal, activeSection, onSectionClick, themeMode, onToggleTheme }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const menuItems = [
@@ -24,7 +25,7 @@ const Header = ({ activeSection, onSectionClick, themeMode, onToggleTheme }) => 
     <header id="site-header">
       <div className="nav-container">
         <a href="#home" className="logo-profile-container" id="nav-logo" onClick={(e) => handleLinkClick(e, '#home')}>
-          <img src="assets/naved_profile.png" alt="Naved Siddiqui" className="header-logo-img" decoding="async" />
+          <img src={resolveAssetUrl(personal?.avatar) || 'assets/naved_profile.png'} alt={personal?.name || 'Naved Siddiqui'} className="header-logo-img" decoding="async" />
         </a>
 
         <ul className={`nav-menu${isMobileOpen ? ' open' : ''}`} id="nav-menu">

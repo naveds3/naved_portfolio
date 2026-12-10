@@ -1,5 +1,11 @@
 {
   "cellmark": {
+    "directory": {
+      "title": "Cellmark Recycling OMS",
+      "desc": "CROPS 2.0 Order Management System & IFS ERP Integration",
+      "logo": "assets/cellmark-logo.png",
+      "icon": ""
+    },
     "title": "CROPS 2.0 Project Case Study",
     "subtitle": "A Collaborative Modernization of Global Supply Chain Management",
     "badges": [
@@ -113,6 +119,12 @@
     ]
   },
   "pandora": {
+    "directory": {
+      "title": "Pandora SCM",
+      "desc": "Global Inventory Visibility & Logistics Modernisation",
+      "logo": "",
+      "icon": "fa-gem"
+    },
     "title": "Pandora SCM: Global Supply Chain Modernisation",
     "subtitle": "Real-time stock visibility and logistics management across regional distribution networks.",
     "badges": [
@@ -147,6 +159,12 @@
     ]
   },
   "health": {
+    "directory": {
+      "title": "Mozambique Health",
+      "desc": "Digital Campaign Management & Disease Surveillance",
+      "logo": "",
+      "icon": "fa-file-medical"
+    },
     "title": "Health Campaign Management: Mozambique",
     "subtitle": "Digitising manual healthcare operations and real-time campaign surveillance on the DIGIT platform.",
     "badges": [

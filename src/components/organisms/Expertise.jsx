@@ -1,19 +1,18 @@
 import React from 'react';
 import ExpertiseCard from '../molecules/ExpertiseCard';
 
-const Expertise = ({ expertise }) => {
+const Expertise = ({ expertise, sectionMeta }) => {
   if (!expertise) return null;
 
   return (
     <section id="expertise" className="expertise-section reveal">
       <div className="section-header">
-        <h2 className="section-title">Domain Expertise</h2>
+        <h2 className="section-title">{sectionMeta?.title || 'Domain Expertise'}</h2>
       </div>
 
       <p className="section-intro-text">
-        Deep cross-domain expertise spanning e-commerce, supply chain, government digitisation, healthcare, and
-        enterprise digital transformation — enabling the delivery of solutions that are both technically sound
-        and business-relevant.
+        {sectionMeta?.intro ||
+          'Deep cross-domain expertise spanning e-commerce, supply chain, government digitisation, healthcare, and enterprise digital transformation — enabling the delivery of solutions that are both technically sound and business-relevant.'}
       </p>
 
       <div className="expertise-grid">
